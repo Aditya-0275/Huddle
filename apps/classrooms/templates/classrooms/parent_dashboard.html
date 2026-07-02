@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classloop - Parent Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --secondary: #2563eb;
+            --secondary-hover: #1d4ed8;
+            --accent: #f59e0b;
+            --background: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #f0fdfa, #f8fafc, #eff6ff);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2rem;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); }
+        .btn-outline:hover { background: rgba(0,0,0,0.02); color: var(--text-main); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .child-section {
+            background: white;
+            border-radius: 18px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .child-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .child-avatar {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .child-title h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .classroom-container {
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .classroom-header {
+            background: #f8fafc;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #334155;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .classroom-body {
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .classroom-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-block h3 {
+            margin-top: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 0.4rem;
+        }
+
+        .deadline-list, .notice-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .deadline-item, .notice-item {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .deadline-item:last-child, .notice-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.4rem;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: #f0fdf4; color: #16a34a; }
+        .badge-pending { background: #fffbeb; color: #d97706; }
+        .badge-late { background: #fef2f2; color: #ef4444; }
+        .badge-category { background: rgba(37,99,235,0.08); color: var(--secondary); }
+
+        .notice-content {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+            line-height: 1.35;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="#" class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Classloop</span>
+        </a>
+        <div class="user-menu">
+            <span class="btn btn-outline" style="border: none; background: rgba(13, 148, 136, 0.08); color: var(--primary);">Parent Mode</span>
+            <a href="{% url 'users:logout' %}" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Parent Dashboard</h1>
+            <p style="color: var(--text-muted); margin: 0.25rem 0 0;">
+                Read-only schedules, deadlines, announcements, and submission verifications for your child/children.
+            </p>
+        </div>
+
+        {% if data %}
+            {% for child_data in data %}
+                <div class="child-section">
+                    <div class="child-header">
+                        <div class="child-avatar">
+                            {{ child_data.child.user.first_name|slice:":1" }}{{ child_data.child.user.last_name|slice:":1" }}
+                        </div>
+                        <div class="child-title">
+                            <h2>{{ child_data.child.user.get_full_name }}</h2>
+                            <p style="margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--text-muted);">
+                                Roll Number: {{ child_data.child.roll_number }} | Section: {{ child_data.child.class_section }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if child_data.classrooms %}
+                        {% for cr_data in child_data.classrooms %}
+                            <div class="classroom-container">
+                                <div class="classroom-header">
+                                    <span>{{ cr_data.classroom.name }}</span>
+                                    <span style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted);">
+                                        Teacher: {{ cr_data.classroom.teacher.user.get_full_name }}
+                                    </span>
+                                </div>
+                                <div class="classroom-body">
+                                    <!-- Left column: Assignment Deadlines -->
+                                    <div class="info-block">
+                                        <h3>Assignment Deadlines</h3>
+                                        <ul class="deadline-list">
+                                            {% for ass in cr_data.assignments %}
+                                                <li class="deadline-item">
+                                                    <div>
+                                                        <strong style="display: block; font-size: 0.9rem;">{{ ass.assignment.title }}</strong>
+                                                        <small style="color: var(--text-muted);">Due: {{ ass.assignment.deadline|date:"Y-m-d H:i" }}</small>
+                                                    </div>
+                                                    <div>
+                                                        {% if ass.status == 'Submitted' %}
+                                                            <span class="badge badge-success">Submitted</span>
+                                                        {% elif ass.status == 'late' %}
+                                                            <span class="badge badge-late">Late Submission</span>
+                                                        <!-- If it's anything else, e.g. Submitted on time -->
+                                                        {% elif ass.status == 'submitted' %}
+                                                            <span class="badge badge-success">Submitted</span>
+                                                        {% else %}
+                                                            <span class="badge badge-pending">Pending</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </li>
+                                            {% empty %}
+                                                <li style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">No upcoming assignments.</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+
+                                    <!-- Right column: noticeboard posts -->
+                                    <div class="info-block">
+                                        <h3>Noticeboard Updates</h3>
+                                        <ul class="notice-list">
+                                            {% for notice in cr_data.notices %}
+                                                <li class="notice-item" style="flex-direction: column; align-items: flex-start; gap: 0.25rem;">
+                                                    <div style="display: flex; align-items: center; gap: 0.4rem; width: 100%;">
+                                                        <span class="badge badge-category">{{ notice.get_category_display }}</span>
+                                                        {% if notice.is_urgent %}
+                                                            <span class="badge badge-late">URGENT</span>
+                                                        {% endif %}
+                                                        <strong style="font-size: 0.9rem;">{{ notice.title }}</strong>
+                                                    </div>
+                                                    <div class="notice-content">{{ notice.content|truncatewords:25 }}</div>
+                                                    <small style="color: var(--text-muted); font-size: 0.75rem;">
+                                                        Published: {{ notice.created_at|date:"Y-m-d H:i" }}
+                                                    </small>
+                                                </li>
+                                            {% empty %}
+                                                <li style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Noticeboard is empty.</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); font-style: italic; text-align: center;">Not enrolled in any classrooms yet.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card" style="text-align: center; padding: 3rem 1rem;">
+                <p style="color: var(--text-muted); font-size: 1.1rem;">No registered children linked to your parent account.</p>
+                <p style="font-size: 0.95rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    Please contact the school coordinator or principal to link your parent profile to your child.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

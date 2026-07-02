@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classloop Home</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.2rem 3rem; }
+        .hero { background: #0f172a; color: white; border: 2px solid #0f172a; border-radius: 12px; padding: 2rem; box-shadow: 6px 6px 0px #475569; }
+        .hero h1 { margin: 0 0 0.3rem; font-size: 2.2rem; font-weight: 800; }
+        .hero p { margin: 0.2rem 0 0; opacity: 0.95; font-size: 1.1rem; }
+        .actions { margin-top: 1.5rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .btn { display: inline-block; padding: 0.75rem 1.2rem; border-radius: 8px; text-decoration: none; font-weight: 700; border: 2px solid #0f172a; transition: all 0.2s ease; }
+        .btn-light { background: white; color: #0f172a; border-color: white; }
+        .btn-light:hover { background: transparent; color: white; }
+        .btn-dark { background: #0f172a; color: white; border-color: #0f172a; }
+        .btn-dark:hover { background: white; color: #0f172a; }
+        .card { background: white; border: 2px solid #0f172a; border-radius: 12px; padding: 1.5rem; margin-top: 1rem; box-shadow: 6px 6px 0px #0f172a; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .label { font-weight: 700; color: #0f172a; }
+        .muted { color: #64748b; font-weight: 500; }
+        ul { padding-left: 1.2rem; margin: 0.5rem 0 0; line-height: 1.5; }
+        .link-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 1rem; }
+        .link-row a { color: white; text-decoration: underline; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>Classloop</h1>
+            <p>One place for school communication, assignments, doubts, and updates.</p>
+            {% if is_authenticated %}
+                <div class="link-row">
+                    <span>Signed in as {{ user.get_full_name|default:user.username }}</span>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        {% if user.role == 'parent' %}
+                            <a href="{% url 'classrooms:parent_dashboard' %}" style="background: white; color: #2563eb; padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem;">Go to Parent Portal</a>
+                        {% else %}
+                            <a href="{% url 'classrooms:classroom_list' %}" style="background: white; color: #0f766e; padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem;">Enter Classloop</a>
+                        {% endif %}
+                        <a href="{% url 'users:logout' %}">Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="actions">
+                    <a class="btn btn-light" href="{% url 'users:login_page' %}">Login</a>
+                    <a class="btn btn-dark" href="{% url 'users:register_page' %}">Create account</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if is_authenticated %}
+            <div class="card">
+                <h2>{{ message }}</h2>
+                <p class="muted">Role: {{ role_display }}</p>
+                <p><span class="label">Name:</span> {{ user.first_name }} {{ user.last_name }}</p>
+                <p><span class="label">Update:</span> {{ dashboard_message|default:"Your dashboard is ready." }}</p>
+            </div>
+
+            <div class="grid">
+                {% if student_data %}
+                    <div class="card">
+                        <h3>Student dashboard</h3>
+                        <p><span class="label">Roll Number:</span> {{ student_data.roll_number }}</p>
+                        <p><span class="label">Class:</span> {{ student_data.class_section }}</p>
+                        <ul>
+                            <li>Ask doubts privately</li>
+                            <li>Track assignments</li>
+                            <li>See marks safely</li>
+                        </ul>
+                        <a href="{% url 'classrooms:classroom_list' %}" style="display: inline-block; background: #0f766e; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 8px; margin-top: 1.2rem; font-weight: 600; font-size: 0.9rem;">Go to Classrooms</a>
+                    </div>
+                {% endif %}
+
+                {% if teacher_data %}
+                    <div class="card">
+                        <h3>Teacher dashboard</h3>
+                        <p><span class="label">Subject:</span> {{ teacher_data.subject }}</p>
+                        <p><span class="label">Department:</span> {{ teacher_data.department }}</p>
+                        <ul>
+                            <li>Post notes and notices</li>
+                            <li>View pending submissions</li>
+                            <li>Handle doubt queues</li>
+                        </ul>
+                        <a href="{% url 'classrooms:classroom_list' %}" style="display: inline-block; background: #0f766e; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 8px; margin-top: 1.2rem; font-weight: 600; font-size: 0.9rem;">Go to Classrooms</a>
+                    </div>
+                {% endif %}
+
+                {% if coordinator_data %}
+                    <div class="card">
+                        <h3>Coordinator dashboard</h3>
+                        <p><span class="label">Type:</span> {{ coordinator_data.coordinator_type_display }}</p>
+                        <p><span class="label">Department:</span> {{ coordinator_data.department }}</p>
+                        <ul>
+                            <li>Coordinate academic updates</li>
+                            <li>Monitor classroom activity</li>
+                            <li>Support teacher workflows</li>
+                        </ul>
+                        <a href="{% url 'classrooms:classroom_list' %}" style="display: inline-block; background: #0f766e; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 8px; margin-top: 1.2rem; font-weight: 600; font-size: 0.9rem;">Go to Classrooms</a>
+                    </div>
+                {% endif %}
+
+                {% if parent_data %}
+                    <div class="card">
+                        <h3>Parent dashboard</h3>
+                        <p><span class="label">Relationship:</span> {{ parent_data.relationship_display }}</p>
+                        <p><span class="label">Children:</span> {{ student_children|length }}</p>
+                        <ul>
+                            <li>View deadlines</li>
+                            <li>Track submissions</li>
+                            <li>Stay informed without overload</li>
+                        </ul>
+                        <a href="{% url 'classrooms:parent_dashboard' %}" style="display: inline-block; background: #2563eb; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 8px; margin-top: 1.2rem; font-weight: 600; font-size: 0.9rem;">Go to Parent Portal</a>
+                    </div>
+                {% endif %}
+
+                {% if principal_data %}
+                    <div class="card">
+                        <h3>Principal dashboard</h3>
+                        <p><span class="label">School:</span> {{ principal_data.school_name }}</p>
+                        <p><span class="label">Students:</span> {{ statistics.total_students }}</p>
+                        <ul>
+                            <li>Monitor school activity</li>
+                            <li>Review teacher and student participation</li>
+                            <li>Keep communication organised</li>
+                        </ul>
+                        <a href="{% url 'classrooms:classroom_list' %}" style="display: inline-block; background: #0f766e; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 8px; margin-top: 1.2rem; font-weight: 600; font-size: 0.9rem;">Go to Classrooms</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="card">
+                <h2>Welcome to Classloop</h2>
+                <p>{{ message }}</p>
+                <p class="muted">Create an account or sign in to start using the school dashboard.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

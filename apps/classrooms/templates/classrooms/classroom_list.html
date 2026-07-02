@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classloop - My Classrooms</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --secondary: #2563eb;
+            --secondary-hover: #1d4ed8;
+            --accent: #f59e0b;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            color: var(--text-main);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-badge {
+            background: #f0fdf4;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid var(--border);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: white;
+            color: var(--text-main);
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: var(--text-main);
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .message-alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid var(--border);
+            animation: slideIn 0.2s ease;
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .message-success {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .message-error {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .message-warning {
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 6px 6px 0px var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .classrooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .classroom-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.15s ease;
+            box-shadow: 4px 4px 0px var(--border);
+        }
+
+        .classroom-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--border);
+        }
+
+        .classroom-info h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .classroom-info p {
+            margin: 0 0 1.2rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .classroom-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .classroom-code {
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        input[type="text"], textarea {
+            padding: 0.75rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: white;
+            transition: all 0.15s ease;
+            color: var(--text-main);
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--border);
+            background: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-muted);
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .empty-state svg {
+            width: 4rem;
+            height: 4rem;
+            stroke: var(--text-muted);
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .pending-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pending-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 2px solid #f1f5f9;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .pending-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'users:home' %}" class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Classloop</span>
+        </a>
+        <div class="user-menu">
+            <span class="user-badge">{{ user.role_display }}</span>
+            <a href="{% url 'users:logout' %}" class="btn btn-outline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message-alert message-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+                <p style="color: var(--text-muted); margin: 0.25rem 0 0;">Manage and access your classrooms easily.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Main Classrooms Section -->
+            <div class="main-content">
+                <div class="card">
+                    <h2>My Classrooms</h2>
+                    {% if classrooms %}
+                        <div class="classrooms-grid">
+                            {% for classroom in classrooms %}
+                                <div class="classroom-card">
+                                    <div class="classroom-info">
+                                        <h3>{{ classroom.name }}</h3>
+                                        <p>{{ classroom.description|default:"No description provided."|truncatewords:20 }}</p>
+                                    </div>
+                                    <div class="classroom-meta">
+                                        <span>Teacher: {{ classroom.teacher.user.get_full_name }}</span>
+                                        <span class="classroom-code">{{ classroom.code }}</span>
+                                    </div>
+                                    <a href="{% url 'classrooms:classroom_detail' classroom.id %}" class="btn btn-outline" style="margin-top: 1.2rem; text-align: center;">Enter Class</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            <p>No classrooms found. Use the panel on the right to get started.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Side actions section -->
+            <div class="sidebar">
+                {% if user.role == 'teacher' %}
+                    <div class="card">
+                        <h2>Create a Classroom</h2>
+                        <form action="{% url 'classrooms:create_classroom' %}" method="post">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="name">Classroom Name</label>
+                                <input type="text" name="name" id="name" placeholder="e.g. Mathematics 10-A" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea name="description" id="description" rows="3" placeholder="Explain syllabus or class format..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Class</button>
+                        </form>
+                    </div>
+
+                    {% if pending_requests_count > 0 %}
+                        <div class="card" style="border-color: rgba(37,99,235,0.2);">
+                            <h2 style="color: var(--secondary);">Action Needed</h2>
+                            <p style="font-size: 0.9rem; margin-top: 0; color: var(--text-muted);">
+                                You have <strong>{{ pending_requests_count }}</strong> student join requests pending approval.
+                            </p>
+                            <p style="margin-bottom: 0;">
+                                <em>Enter a classroom details page to manage enrollments.</em>
+                            </p>
+                        </div>
+                    {% endif %}
+
+                {% elif user.role == 'student' %}
+                    <div class="card">
+                        <h2>Join a Classroom</h2>
+                        <form action="{% url 'classrooms:join_classroom' %}" method="post">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="code">Classroom Code</label>
+                                <input type="text" name="code" id="code" placeholder="Enter 6-character code" max_length="6" style="text-transform: uppercase;" required>
+                            </div>
+                            <button type="submit" class="btn btn-secondary" style="width: 100%;">Send Join Request</button>
+                        </form>
+                    </div>
+
+                    {% if pending_requests %}
+                        <div class="card">
+                            <h2>Pending Requests</h2>
+                            <ul class="pending-list">
+                                {% for req in pending_requests %}
+                                    <li class="pending-item">
+                                        <span>{{ req.classroom.name }}</span>
+                                        <span class="user-badge" style="background: #fffbeb; color: #b45309;">Pending</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

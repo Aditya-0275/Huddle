@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classloop - {{ classroom.name }} (Student)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --secondary: #2563eb;
+            --secondary-hover: #1d4ed8;
+            --accent: #f59e0b;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            color: var(--text-main);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid var(--border);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: white; color: var(--text-main); transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: white; color: var(--text-main); transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-outline { background: white; color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: white; color: #ef4444; transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .header-section {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 6px 6px 0px var(--border);
+        }
+
+        .header-section h1 { margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+        .header-section p { margin: 0.3rem 0 0; color: var(--text-muted); font-weight: 500; }
+        
+        .teacher-badge {
+            background: #f0fdfa;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* Tabs Interface */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.8rem 1.4rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active { color: var(--text-main); border-bottom-color: var(--border); }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 6px 6px 0px var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 { margin-top: 0; font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.2rem; }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+        input[type="text"], textarea, select {
+            padding: 0.75rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: white;
+            transition: all 0.15s ease;
+            color: var(--text-main);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--border);
+        }
+
+        /* Notice & Assignment lists */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .item-row {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 4px 4px 0px var(--border);
+            transition: all 0.15s ease;
+        }
+
+        .item-row:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px var(--border);
+        }
+
+        .item-details h4 { margin: 0 0 0.3rem 0; font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+        .item-details p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1.5px solid var(--border);
+        }
+
+        .badge-urgent { background: #fef2f2; color: #ef4444; }
+        .badge-info { background: #eff6ff; color: #3b82f6; }
+        .badge-success { background: #f0fdf4; color: #16a34a; }
+        .badge-pending { background: #fffbeb; color: #d97706; }
+
+        /* Category Filter Buttons */
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: var(--text-main);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--border);
+        }
+
+        /* Marks styling */
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .marks-table th, .marks-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .marks-table th {
+            font-weight: 700;
+            color: var(--text-main);
+            background: #f8fafc;
+        }
+
+        /* Messages */
+        .message-alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid var(--border);
+            box-shadow: 4px 4px 0px var(--border);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .message-success { background: #f0fdf4; color: #166534; }
+        .message-error { background: #fef2f2; color: #991b1b; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'classrooms:classroom_list' %}" class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Classloop</span>
+        </a>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <a href="{% url 'classrooms:classroom_list' %}" class="btn btn-outline">My Classrooms</a>
+            <a href="{% url 'users:logout' %}" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message-alert message-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="header-section">
+            <div>
+                <h1>{{ classroom.name }}</h1>
+                <p>{{ classroom.description|default:"No description provided." }}</p>
+            </div>
+            <div class="teacher-badge">
+                Teacher: {{ classroom.teacher.user.get_full_name }}
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'doubts')">Live Doubt Queue</button>
+            <button class="tab-btn" onclick="switchTab(event, 'materials')">Prep Materials</button>
+            <button class="tab-btn" onclick="switchTab(event, 'assignments')">Assignments</button>
+            <button class="tab-btn" onclick="switchTab(event, 'noticeboard')">Notice Board</button>
+            <button class="tab-btn" onclick="switchTab(event, 'marks')">My Marks</button>
+        </div>
+
+        <!-- Tab 1: Live Doubt Queue -->
+        <div id="doubts" class="tab-content active">
+            <!-- Submit Doubt Form -->
+            <div class="card">
+                <h2>Raise a Doubt</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 1.2rem;">
+                    Submit a question about today's lecture. By default, it's shared anonymously with your classmates, but your identity can be audited by the school administration if it's flagged as inappropriate.
+                </p>
+                <form id="hx-doubt-form" 
+                      hx-post="{% url 'classrooms:submit_doubt_hx' classroom.id %}" 
+                      hx-target="#doubt-queue-container"
+                      hx-swap="innerHTML">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <textarea name="content" rows="2" maxlength="280" placeholder="Type your doubt here (max 280 characters)..." required></textarea>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+                        <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem; margin-bottom: 0;">
+                            <input type="checkbox" name="is_anonymous" id="doubt_anon" checked>
+                            <label for="doubt_anon" style="font-weight: 500;">Submit Anonymously</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Raise Doubt</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Doubt Queue Display -->
+            <div class="card">
+                <h2>Active Classroom Doubts</h2>
+                <div id="doubt-queue-container" 
+                     hx-get="{% url 'classrooms:classroom_doubts_hx' classroom.id %}" 
+                     hx-trigger="load, every 5s"
+                     hx-target="this">
+                    <p style="text-align: center; color: var(--text-muted);">Loading live doubt queue...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Materials -->
+        <div id="materials" class="tab-content">
+            <div class="card">
+                <h2>Prep Materials</h2>
+                <div class="list-container">
+                    {% if materials %}
+                        {% for material in materials %}
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <h4>{{ material.title }}</h4>
+                                    <p>{{ material.description|default:"No description provided." }}</p>
+                                    <small style="color: var(--text-muted);">Posted: {{ material.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <div>
+                                    {% if material.file %}
+                                        <!-- Do not force open in separate window, encourage simple download as requested in spec -->
+                                        <a href="{{ material.file.url }}" class="btn btn-outline" download>Download Note</a>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 0.95rem;">Text Only</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No materials posted by your teacher yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Assignments -->
+        <div id="assignments" class="tab-content">
+            <div class="card">
+                <h2>Homework / Assignments</h2>
+                <div class="list-container">
+                    {% if assignments %}
+                        {% for assignment in assignments %}
+                            <div class="item-row" style="flex-direction: column; align-items: stretch; gap: 1.5rem;">
+                                <!-- Details Row -->
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+                                    <div class="item-details">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                            <h4 style="margin: 0;">{{ assignment.title }}</h4>
+                                            {% if assignment.student_submission %}
+                                                <span class="badge badge-success">Submitted</span>
+                                            {% else %}
+                                                <span class="badge badge-pending">Pending</span>
+                                            {% endif %}
+                                        </div>
+                                        <p>{{ assignment.description }}</p>
+                                        <small style="color: var(--text-muted);">
+                                            Deadline: {{ assignment.deadline|date:"Y-m-d H:i" }}
+                                            {% if assignment.file %}
+                                                | <a href="{{ assignment.file.url }}" download style="color: var(--secondary); font-weight: 500; text-decoration: none;">Download Attachment</a>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        {% if assignment.student_submission %}
+                                            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                                                Submitted on {{ assignment.student_submission.submitted_at|date:"Y-m-d H:i" }} 
+                                                {% if assignment.student_submission.status == 'late' %}
+                                                    <strong style="color: #ef4444;">(LATE)</strong>
+                                                {% endif %}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Submission Form -->
+                                <div style="background: #f8fafc; border-radius: 10px; padding: 1rem; border: 1px solid var(--border);">
+                                    <h5 style="margin: 0 0 0.75rem 0; font-size: 0.95rem; color: #475569;">
+                                        {% if assignment.student_submission %}Update Submission{% else %}Submit Assignment{% endif %}
+                                    </h5>
+                                    <form action="{% url 'classrooms:submit_assignment' assignment.id %}" method="post" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <div class="form-group">
+                                            <textarea name="text_submission" rows="2" placeholder="Write text submission details... (Optional if file uploaded)">{{ assignment.student_submission.text_submission|default:"" }}</textarea>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+                                            <div class="form-group" style="margin-bottom: 0;">
+                                                <input type="file" name="file_submission" accept=".pdf,image/*">
+                                                <small style="color: var(--text-muted); display: block; margin-top: 0.2rem;">PDF or Image, max 10MB.</small>
+                                            </div>
+                                            <button type="submit" class="btn btn-secondary">Upload Submission</button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Assignment Doubt Section -->
+                                <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                                    <h5 style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #475569;">Raise a Homework Doubt (Non-Anonymous)</h5>
+                                    <!-- List assignment doubts -->
+                                    <ul style="list-style: none; padding: 0; margin: 0 0 0.8rem 0;">
+                                        {% for doubt in assignment.assignment_doubts.all %}
+                                            <li style="font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px dashed var(--border);">
+                                                <strong>{{ doubt.student.user.get_full_name }}:</strong> {{ doubt.content }} 
+                                                <span style="color: var(--text-muted); font-size: 0.75rem; float: right;">{{ doubt.created_at|date:"H:i" }}</span>
+                                            </li>
+                                        {% empty %}
+                                            <li style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">No homework doubts raised yet.</li>
+                                        {% endfor %}
+                                    </ul>
+                                    <form action="{% url 'classrooms:create_assignment_doubt' assignment.id %}" method="post" style="display: flex; gap: 0.5rem;">
+                                        {% csrf_token %}
+                                        <input type="text" name="content" placeholder="Ask about this homework..." required style="flex-grow: 1; padding: 0.4rem 0.6rem; font-size: 0.85rem; border-radius: 6px;">
+                                        <button type="submit" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Post</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No assignments created by your teacher yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Notice Board -->
+        <div id="noticeboard" class="tab-content">
+            <div class="card">
+                <h2>Notice Board</h2>
+                
+                <!-- Notice Category Filter Buttons -->
+                <div class="filters">
+                    <button class="filter-btn active" onclick="filterNotices('all')">All Notices</button>
+                    <button class="filter-btn" onclick="filterNotices('exam')">Exams</button>
+                    <button class="filter-btn" onclick="filterNotices('assignment')">Assignments</button>
+                    <button class="filter-btn" onclick="filterNotices('circular')">Circulars</button>
+                    <button class="filter-btn" onclick="filterNotices('syllabus')">Syllabus</button>
+                    <button class="filter-btn" onclick="filterNotices('other')">Other</button>
+                </div>
+
+                <div class="list-container" id="notices-list">
+                    {% if notices %}
+                        {% for notice in notices %}
+                            <div class="item-row notice-item" data-category="{{ notice.category }}" style="{% if notice.is_urgent %}border-color: #fca5a5; background: #fff5f5;{% endif %}">
+                                <div class="item-details">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                        <span class="badge badge-info">{{ notice.get_category_display }}</span>
+                                        {% if notice.is_urgent %}
+                                            <span class="badge badge-urgent">URGENT</span>
+                                        {% endif %}
+                                        <h4 style="margin: 0; display: inline-block;">{{ notice.title }}</h4>
+                                    </div>
+                                    <p style="white-space: pre-line;">{{ notice.content }}</p>
+                                    <small style="color: var(--text-muted);">Published: {{ notice.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">Notice Board is empty.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: My Marks -->
+        <div id="marks" class="tab-content">
+            <div class="card">
+                <h2>My Grades & Exam Performance</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 1.5rem;">
+                    Private grades delivery. Class averages and rankings are deliberately hidden to prevent academic anxiety. Only you can view these marks.
+                </p>
+
+                {% if student_marks %}
+                    <table class="marks-table">
+                        <thead>
+                            <tr>
+                                <th>Exam Title</th>
+                                <th>Exam Date</th>
+                                <th>Your Marks</th>
+                                <th>Total Marks</th>
+                                <th>Answer Key</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mark in student_marks %}
+                                <tr>
+                                    <td><strong>{{ mark.exam.title }}</strong></td>
+                                    <td>{{ mark.exam.date }}</td>
+                                    <td style="color: var(--primary); font-weight: 600; font-size: 1.1rem;">
+                                        {{ mark.obtained_marks }}
+                                    </td>
+                                    <td>{{ mark.exam.total_marks }}</td>
+                                    <td>
+                                        {% if mark.exam.answer_key %}
+                                            <a href="{{ mark.exam.answer_key.url }}" download style="color: var(--secondary); font-weight: 500; text-decoration: none;">Download Key</a>
+                                        {% else %}
+                                            <span style="color: var(--text-muted);">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: var(--text-muted); text-align: center; padding: 1rem 0;">No marks have been recorded for you yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(evt, tabId) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+
+            const tabBtns = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabBtns.length; i++) {
+                tabBtns[i].classList.remove("active");
+            }
+
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        function filterNotices(category) {
+            // Update filter buttons states
+            const filterBtns = document.getElementsByClassName("filter-btn");
+            for (let i = 0; i < filterBtns.length; i++) {
+                filterBtns[i].classList.remove("active");
+            }
+            event.currentTarget.classList.add("active");
+
+            // Filter notices
+            const notices = document.getElementsByClassName("notice-item");
+            for (let i = 0; i < notices.length; i++) {
+                const noticeCat = notices[i].getAttribute("data-category");
+                if (category === 'all' || noticeCat === category) {
+                    notices[i].style.display = "flex";
+                } else {
+                    notices[i].style.display = "none";
+                }
+            }
+        }
+
+        document.body.addEventListener('clear-doubt-form', function(evt) {
+            const textarea = document.querySelector('#hx-doubt-form textarea');
+            if (textarea) {
+                textarea.value = '';
+            }
+        });
+    </script>
+</body>
+</html>

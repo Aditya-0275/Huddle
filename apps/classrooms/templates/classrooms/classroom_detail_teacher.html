@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classloop - {{ classroom.name }} (Teacher)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --secondary: #2563eb;
+            --secondary-hover: #1d4ed8;
+            --accent: #f59e0b;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #0f172a;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            background: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand span {
+            color: var(--text-main);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid var(--border);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: white; color: var(--text-main); transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: white; color: var(--text-main); transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-outline { background: white; color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: white; color: #ef4444; transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+        .btn-success { background: #22c55e; color: white; }
+        .btn-success:hover { background: white; color: #22c55e; transform: translate(-2px, -2px); box-shadow: 3px 3px 0px var(--border); }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .header-section {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 6px 6px 0px var(--border);
+        }
+
+        .header-section h1 { margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+        .header-section p { margin: 0.3rem 0 0; color: var(--text-muted); font-weight: 500; }
+        .class-code-badge {
+            background: #f1f5f9;
+            border: 2px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-family: monospace;
+            font-size: 1.15rem;
+            color: var(--text-main);
+            box-shadow: 3px 3px 0px var(--border);
+        }
+
+        /* Tabs Interface */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            gap: 0.5rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.8rem 1.4rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: var(--text-main);
+            border-bottom-color: var(--border);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.8rem;
+            box-shadow: 6px 6px 0px var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 { margin-top: 0; font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 1.2rem; }
+
+        /* Forms Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+        input[type="text"], input[type="date"], input[type="datetime-local"], input[type="number"], textarea, select {
+            padding: 0.7rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: white;
+            color: var(--text-main);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--border);
+        }
+
+        /* Items List Styles */
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .item-row {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 4px 4px 0px var(--border);
+            transition: all 0.15s ease;
+        }
+
+        .item-row:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px var(--border);
+        }
+
+        .item-details h4 { margin: 0 0 0.3rem 0; font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+        .item-details p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1.5px solid var(--border);
+        }
+
+        .badge-urgent { background: #fef2f2; color: #ef4444; }
+        .badge-info { background: #eff6ff; color: #3b82f6; }
+
+        /* Messages */
+        .message-alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid var(--border);
+            box-shadow: 4px 4px 0px var(--border);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .message-success { background: #f0fdf4; color: #166534; }
+        .message-error { background: #fef2f2; color: #991b1b; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'classrooms:classroom_list' %}" class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <span>Classloop</span>
+        </a>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <a href="{% url 'classrooms:classroom_list' %}" class="btn btn-outline">My Classrooms</a>
+            <a href="{% url 'users:logout' %}" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message-alert message-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="header-section">
+            <div>
+                <h1>{{ classroom.name }}</h1>
+                <p>{{ classroom.description|default:"No description provided." }}</p>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">STUDENT CODE</span>
+                <span class="class-code-badge">{{ classroom.code }}</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'doubts')">Doubt Queue</button>
+            <button class="tab-btn" onclick="switchTab(event, 'materials')">Prep Materials</button>
+            <button class="tab-btn" onclick="switchTab(event, 'assignments')">Assignments</button>
+            <button class="tab-btn" onclick="switchTab(event, 'noticeboard')">Notice Board</button>
+            <button class="tab-btn" onclick="switchTab(event, 'marks')">Exams & Marks</button>
+            <button class="tab-btn" onclick="switchTab(event, 'enrollment')">Enrollment & Audit</button>
+        </div>
+
+        <!-- Tab 1: Live Doubt Queue -->
+        <div id="doubts" class="tab-content active">
+            <div class="card">
+                <h2>Live Doubt Queue</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 1.5rem;">
+                    This queue displays doubts from students in real-time, sorted by upvote counts. (Auto-refreshes every 5 seconds).
+                </p>
+                
+                <!-- HTMX Live Doubts Container -->
+                <div id="doubt-queue-container" 
+                     hx-get="{% url 'classrooms:classroom_doubts_hx' classroom.id %}" 
+                     hx-trigger="load, every 5s"
+                     hx-target="this">
+                    <p style="text-align: center; color: var(--text-muted);">Loading live doubt queue...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Materials -->
+        <div id="materials" class="tab-content">
+            <div class="card">
+                <h2>Post Note / Prep Material</h2>
+                <form action="{% url 'classrooms:create_material' classroom.id %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="material_title">Material Title</label>
+                            <input type="text" name="title" id="material_title" placeholder="e.g. Chapter 4 Integration Notes" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="material_file">Upload File (PDF/Image, max 20MB)</label>
+                            <input type="file" name="file" id="material_file" accept=".pdf,image/*">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="material_desc">Description / Instructions</label>
+                        <textarea name="description" id="material_desc" rows="3" placeholder="Explain what students need to prepare..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Publish Prep Material</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Existing Prep Materials</h2>
+                <div class="list-container">
+                    {% if materials %}
+                        {% for material in materials %}
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <h4>{{ material.title }}</h4>
+                                    <p>{{ material.description|default:"No description." }}</p>
+                                    <small style="color: var(--text-muted);">Posted on: {{ material.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <div>
+                                    {% if material.file %}
+                                        <a href="{{ material.file.url }}" class="btn btn-outline" download>Download Note</a>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 0.9rem;">Text Only</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No materials posted yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Assignments -->
+        <div id="assignments" class="tab-content">
+            <div class="card">
+                <h2>Post New Homework/Assignment</h2>
+                <form action="{% url 'classrooms:create_assignment' classroom.id %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="ass_title">Assignment Title</label>
+                            <input type="text" name="title" id="ass_title" placeholder="e.g. Exercise 4.2 Problems" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ass_deadline">Submission Deadline</label>
+                            <input type="datetime-local" name="deadline" id="ass_deadline" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ass_file">Attachment (Optional)</label>
+                        <input type="file" name="file" id="ass_file">
+                    </div>
+                    <div class="form-group">
+                        <label for="ass_desc">Description / Problems Details</label>
+                        <textarea name="description" id="ass_desc" rows="4" placeholder="Write down problems or instructions..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Assignment</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Homework / Assignments Status</h2>
+                <div class="list-container">
+                    {% if assignments %}
+                        {% for assignment in assignments %}
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <h4>{{ assignment.title }}</h4>
+                                    <p>{{ assignment.description|truncatewords:20 }}</p>
+                                    <small style="color: var(--text-muted);">
+                                        Deadline: {{ assignment.deadline|date:"Y-m-d H:i" }} | 
+                                        Submissions: {{ assignment.submissions.count }}
+                                    </small>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{% url 'classrooms:view_submissions' assignment.id %}" class="btn btn-secondary">Review Submissions</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No assignments created yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Notice Board -->
+        <div id="noticeboard" class="tab-content">
+            <div class="card">
+                <h2>Publish Announcement to Notice Board</h2>
+                <form action="{% url 'classrooms:create_notice' classroom.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="notice_title">Notice Title</label>
+                            <input type="text" name="title" id="notice_title" placeholder="e.g. Unit Test 2 Syllabus" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="notice_cat">Category</label>
+                            <select name="category" id="notice_cat">
+                                <option value="exam">Exam</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="circular">Circular</option>
+                                <option value="syllabus">Syllabus</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notice_content">Notice Content</label>
+                        <textarea name="content" id="notice_content" rows="4" placeholder="Type notice content here..." required></textarea>
+                    </div>
+                    <div class="form-group" style="flex-direction: row; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" name="is_urgent" id="notice_urgent">
+                        <label for="notice_urgent" style="font-weight: 600; color: #ef4444;">Flag as URGENT (Trigger high priority alert)</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Publish Announcement</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Notice Board Posts</h2>
+                <div class="list-container">
+                    {% if notices %}
+                        {% for notice in notices %}
+                            <div class="item-row" style="{% if notice.is_urgent %}border-color: #fca5a5; background: #fff5f5;{% endif %}">
+                                <div class="item-details">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                        <span class="badge badge-info">{{ notice.get_category_display }}</span>
+                                        {% if notice.is_urgent %}
+                                            <span class="badge badge-urgent">URGENT</span>
+                                        {% endif %}
+                                        <h4 style="margin: 0; display: inline-block;">{{ notice.title }}</h4>
+                                    </div>
+                                    <p style="white-space: pre-line;">{{ notice.content }}</p>
+                                    <small style="color: var(--text-muted);">Published: {{ notice.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">Notice Board is empty.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Exams & Marks -->
+        <div id="marks" class="tab-content">
+            <div class="card">
+                <h2>Record Offline Exam Details</h2>
+                <form action="{% url 'classrooms:create_exam' classroom.id %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="exam_title">Exam Title</label>
+                            <input type="text" name="title" id="exam_title" placeholder="e.g. Midterm Test 1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exam_date">Exam Date</label>
+                            <input type="date" name="date" id="exam_date" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="exam_marks">Total Marks</label>
+                            <input type="number" name="total_marks" id="exam_marks" min="1" placeholder="e.g. 50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="exam_key">Upload Answer Key (Optional PDF/Image)</label>
+                            <input type="file" name="answer_key" id="exam_key">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register Exam</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Exams and Marks Administration</h2>
+                <div class="list-container">
+                    {% if exams %}
+                        {% for exam in exams %}
+                            <div class="item-row" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div class="item-details">
+                                        <h4 style="margin: 0;">{{ exam.title }}</h4>
+                                        <p style="margin: 0.2rem 0 0;">Date: {{ exam.date }} | Total Marks: {{ exam.total_marks }}</p>
+                                    </div>
+                                    <div>
+                                        {% if exam.answer_key %}
+                                            <a href="{{ exam.answer_key.url }}" class="btn btn-outline" download>Download Answer Key</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                                    <h5 style="margin: 0 0 0.5rem 0; font-size: 0.95rem; color: #475569;">Enter / Update Student Marks</h5>
+                                    <form action="{% url 'classrooms:enter_marks' exam.id %}" method="post" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                        {% csrf_token %}
+                                        <select name="student_id" required style="flex-grow: 1;">
+                                            <option value="">Select Enrolled Student...</option>
+                                            {% for student in classroom.students.all %}
+                                                <option value="{{ student.user_id }}">{{ student.user.get_full_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="number" name="obtained_marks" step="0.01" min="0" max="{{ exam.total_marks }}" placeholder="Marks" required style="width: 100px;">
+                                        <button type="submit" class="btn btn-secondary">Submit Marks</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No exams registered yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: Enrollment & Audit -->
+        <div id="enrollment" class="tab-content">
+            <!-- Join Requests -->
+            <div class="card">
+                <h2>Pending Join Requests</h2>
+                <div class="list-container">
+                    {% if join_requests %}
+                        {% for req in join_requests %}
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <h4>{{ req.student.user.get_full_name }}</h4>
+                                    <p>Roll: {{ req.student.roll_number }} | Email: {{ req.student.user.email }}</p>
+                                    <small style="color: var(--text-muted);">Requested on: {{ req.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <a href="{% url 'classrooms:handle_join_request' req.id 'approve' %}" class="btn btn-success">Approve</a>
+                                    <a href="{% url 'classrooms:handle_join_request' req.id 'reject' %}" class="btn btn-danger">Reject</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No pending join requests.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Enrollment List -->
+            <div class="card">
+                <h2>Enrolled Students ({{ classroom.students.count }})</h2>
+                <div class="list-container">
+                    {% if classroom.students.all %}
+                        {% for student in classroom.students.all %}
+                            <div class="item-row">
+                                <div class="item-details">
+                                    <h4>{{ student.user.get_full_name }}</h4>
+                                    <p>Roll: {{ student.roll_number }} | Section: {{ student.class_section }}</p>
+                                </div>
+                                <span class="badge" style="background: rgba(13, 148, 136, 0.1); color: var(--primary);">Active</span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No students enrolled yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Audit Logs -->
+            <div class="card" style="border-color: rgba(239, 68, 68, 0.2);">
+                <h2 style="color: #ef4444;">De-anonymization Audit Log</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 1.5rem;">
+                    For accountability, every time a student doubt identity is revealed, a log is created here.
+                </p>
+                <div class="list-container">
+                    {% if deanonymization_logs %}
+                        {% for log in deanonymization_logs %}
+                            <div class="item-row" style="background: #fffbfa; border-color: #ffedd5;">
+                                <div class="item-details">
+                                    <h4 style="color: #c2410c;">Doubt ID #{{ log.doubt.id }} de-anonymized</h4>
+                                    <p><strong>Reason provided:</strong> {{ log.reason }}</p>
+                                    <p><strong>Content:</strong> "{{ log.doubt.content }}"</p>
+                                    <small style="color: var(--text-muted);">
+                                        Performed by: {{ log.teacher.user.get_full_name }} on {{ log.created_at|date:"Y-m-d H:i:s" }}
+                                    </small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="color: var(--text-muted); text-align: center;">No de-anonymization actions recorded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(evt, tabId) {
+            // Hide all tab content
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+
+            // Remove active class from all tab buttons
+            const tabBtns = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabBtns.length; i++) {
+                tabBtns[i].classList.remove("active");
+            }
+
+            // Show current tab content and add active class to button
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Listen to HTMX events to clear forms on submit
+        document.body.addEventListener('clear-doubt-form', function(evt) {
+            const form = document.getElementById('hx-doubt-form');
+            if (form) {
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>
